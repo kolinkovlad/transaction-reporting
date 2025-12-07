@@ -8,37 +8,27 @@ from transactions.services.aggregation import (
 )
 
 
-class MockQuerySet(list):
-    """A list that also supports QuerySet-like methods for mocking"""
-
-    def values_list(self, field: str, flat: bool = False) -> Mock:
-        mock = Mock()
-        if field == "transaction_type":
-            mock.distinct.return_value = ["bill", "invoice"]
-        elif field == "year":
-            mock.distinct.return_value = [2023]
-        return mock
-
-
 class TestAggregationService:
     def test_get_pivot_data_returns_pivot_data(self) -> None:
         mock_repo = Mock()
 
-        mock_aggregated = MockQuerySet(
-            [
-                {
-                    "transaction_type": "bill",
-                    "year": 2023,
-                    "amount__sum": Decimal("100"),
-                },
-                {
-                    "transaction_type": "invoice",
-                    "year": 2023,
-                    "amount__sum": Decimal("200"),
-                },
-            ]
-        )
+        mock_aggregated = [
+            {
+                "transaction_type": "bill",
+                "year": 2023,
+                "amount__sum": Decimal("100"),
+            },
+            {
+                "transaction_type": "invoice",
+                "year": 2023,
+                "amount__sum": Decimal("200"),
+            },
+        ]
         mock_repo.get_aggregated.return_value = mock_aggregated
+        mock_repo.get_distinct_values.side_effect = lambda field: {
+            "transaction_type": ["bill", "invoice"],
+            "year": [2023],
+        }[field]
 
         service = AggregationService(mock_repo)
 
@@ -50,6 +40,8 @@ class TestAggregationService:
         assert isinstance(result, PivotData)
         assert result.row_field == "transaction_type"
         assert result.column_fields == ["year"]
+        assert list(result.rows) == ["bill", "invoice"]
+        assert result.grand_total == Decimal("300")
 
     def test_build_column_headers_single_field(self) -> None:
         mock_repo = Mock()
