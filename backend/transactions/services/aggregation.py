@@ -10,7 +10,7 @@ class ColumnHeader:
 
     field_name: str
     value: str | int
-    key: str | None = None
+    key: str = ""
     children: list["ColumnHeader"] = field(default_factory=list)
 
 
@@ -62,11 +62,11 @@ class AggregationService:
             PivotData with rows, columns, aggregated data, and totals
         """
         all_fields = [row_field] + column_fields
-        aggregated = self.repository.get_aggregated(all_fields)
+        aggregated = list(self.repository.get_aggregated(all_fields))
 
-        row_values = aggregated.values_list(row_field, flat=True).distinct()
+        row_values = self.repository.get_distinct_values(row_field)
         column_value_sets = {
-            f: aggregated.values_list(f, flat=True).distinct() for f in column_fields
+            f: self.repository.get_distinct_values(f) for f in column_fields
         }
 
         columns = self._build_column_headers(column_fields, column_value_sets)
@@ -121,7 +121,7 @@ class AggregationService:
                     prefix=key,
                 )
                 header = ColumnHeader(
-                    field_name=first_field, value=value, children=children
+                    field_name=first_field, value=value, key=key, children=children
                 )
             else:
                 header = ColumnHeader(field_name=first_field, value=value, key=key)
