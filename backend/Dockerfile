@@ -13,14 +13,11 @@ RUN apt-get update && apt-get install -y \
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh
 ENV PATH="/root/.local/bin:$PATH"
 
-# Copy dependency files
-COPY pyproject.toml .
-
-# Install dependencies
-RUN uv pip install --system -e ".[dev]"
-
-# Copy application code
+# Copy all application code
 COPY . .
+
+# Install dependencies 
+RUN uv pip install --system -e ".[dev]"
 
 EXPOSE 8000
 
