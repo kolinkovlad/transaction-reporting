@@ -19,7 +19,7 @@ dev = [
 ]
 
 [tool.setuptools]
-packages = ["core", "transactions", "transactions.api", "transactions.management", "transactions.management.commands"]
+packages = ["core", "transactions", "transactions.api", "transactions.services", "transactions.management", "transactions.management.commands"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "core.settings"
