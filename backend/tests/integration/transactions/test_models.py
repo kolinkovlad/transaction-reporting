@@ -8,7 +8,7 @@ from transactions.models import Status, Transaction, TransactionType
 
 @pytest.mark.django_db
 class TestTransaction:
-    def test_create_transaction(self):
+    def test_create_transaction(self) -> None:
         transaction = Transaction.objects.create(
             transaction_type=TransactionType.INVOICE,
             transaction_number="TEST-001",
@@ -23,7 +23,7 @@ class TestTransaction:
         assert transaction.status == "paid"
         assert transaction.year == 2024
 
-    def test_transaction_number_unique(self):
+    def test_transaction_number_unique(self) -> None:
         Transaction.objects.create(
             transaction_type=TransactionType.BILL,
             transaction_number="UNIQUE-001",
@@ -41,7 +41,7 @@ class TestTransaction:
                 year=2024,
             )
 
-    def test_negative_amount(self):
+    def test_negative_amount(self) -> None:
         transaction = Transaction.objects.create(
             transaction_type=TransactionType.BILL,
             transaction_number="NEG-001",
@@ -52,7 +52,7 @@ class TestTransaction:
 
         assert transaction.amount == Decimal("-220.00")
 
-    def test_str_representation(self):
+    def test_str_representation(self) -> None:
         transaction = Transaction.objects.create(
             transaction_type=TransactionType.DIRECT_EXPENSE,
             transaction_number="STR-001",
@@ -64,4 +64,3 @@ class TestTransaction:
         assert "direct_expense" in str(transaction)
         assert "STR-001" in str(transaction)
         assert "150" in str(transaction)
-

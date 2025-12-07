@@ -11,7 +11,7 @@ from transactions.services.aggregation import (
 class MockQuerySet(list):
     """A list that also supports QuerySet-like methods for mocking"""
 
-    def values_list(self, field, flat=False):
+    def values_list(self, field: str, flat: bool = False) -> Mock:
         mock = Mock()
         if field == "transaction_type":
             mock.distinct.return_value = ["bill", "invoice"]
@@ -21,7 +21,7 @@ class MockQuerySet(list):
 
 
 class TestAggregationService:
-    def test_get_pivot_data_returns_pivot_data(self):
+    def test_get_pivot_data_returns_pivot_data(self) -> None:
         mock_repo = Mock()
 
         mock_aggregated = MockQuerySet(
@@ -51,11 +51,11 @@ class TestAggregationService:
         assert result.row_field == "transaction_type"
         assert result.column_fields == ["year"]
 
-    def test_build_column_headers_single_field(self):
+    def test_build_column_headers_single_field(self) -> None:
         mock_repo = Mock()
         service = AggregationService(mock_repo)
 
-        column_value_sets = {"year": [2023, 2024]}
+        column_value_sets: dict[str, list] = {"year": [2023, 2024]}
 
         result = service._build_column_headers(["year"], column_value_sets)
 
@@ -65,11 +65,11 @@ class TestAggregationService:
         assert result[0].key == "2023"
         assert result[1].value == 2024
 
-    def test_build_column_headers_nested(self):
+    def test_build_column_headers_nested(self) -> None:
         mock_repo = Mock()
         service = AggregationService(mock_repo)
 
-        column_value_sets = {
+        column_value_sets: dict[str, list] = {
             "year": [2023, 2024],
             "status": ["paid", "unpaid"],
         }
@@ -82,7 +82,7 @@ class TestAggregationService:
         assert result[0].children[0].key == "2023|paid"
         assert result[0].children[1].key == "2023|unpaid"
 
-    def test_build_column_headers_empty(self):
+    def test_build_column_headers_empty(self) -> None:
         mock_repo = Mock()
         service = AggregationService(mock_repo)
 
@@ -90,7 +90,7 @@ class TestAggregationService:
 
         assert result == []
 
-    def test_make_column_key_single_field(self):
+    def test_make_column_key_single_field(self) -> None:
         mock_repo = Mock()
         service = AggregationService(mock_repo)
 
@@ -99,7 +99,7 @@ class TestAggregationService:
 
         assert result == "2023"
 
-    def test_make_column_key_multiple_fields(self):
+    def test_make_column_key_multiple_fields(self) -> None:
         mock_repo = Mock()
         service = AggregationService(mock_repo)
 
@@ -108,7 +108,7 @@ class TestAggregationService:
 
         assert result == "2023|paid"
 
-    def test_pivot_data_to_dict(self):
+    def test_pivot_data_to_dict(self) -> None:
         pivot_data = PivotData(
             row_field="transaction_type",
             column_fields=["year"],
